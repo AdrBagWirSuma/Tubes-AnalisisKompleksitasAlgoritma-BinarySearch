@@ -1,26 +1,72 @@
-# Tubes-AnalisisKompleksitasAlgoritma-BinarySearch
+# Mencari Produk di Katalog E-Commerce berdasarkan ID Produk Terurut dengan Binary Search Iteratif vs Rekursif
 
-## Judul
-Sistem Pencarian Cepat Produk Katalog E-Commerce berdasarkan ID Produk Terurut Menggunakan Binary Search (Iteratif vs. Rekursif)
+> Tugas Besar Analisis Kompleksitas Algoritma · Kelas SS1SE-08-REG-01 · Gasal 2025/2026
+> Nomor studi kasus (Bank Referensi Tubes): **2**
 
-## Deskripsi Studi Kasus
-Pada platform katalog e-commerce dengan jumlah produk yang terus bertambah—mulai dari ratusan hingga ratusan ribu item—pencarian produk menggunakan ID Produk (id_produk) perlu berjalan cepat agar proses pengecekan barang, manajemen stok, maupun lookup data berjalan efisien.
+## 1. Judul
+*"Mencari Produk di Katalog E-Commerce berdasarkan ID Produk Terurut dengan Binary Search Iteratif vs Rekursif"*
 
-Agar Binary Search dapat diterapkan, daftar katalog produk disusun secara terurut naik (ascending) berdasarkan id_produk yang unik. Setiap item produk direpresentasikan dengan atribut id_produk, nama_produk, kategori, harga, dan stok.
+## 2. Anggota Kelompok
+| NIM | Nama Lengkap | Kontribusi |
+|---|---|---|
+|108082500026 |ADRIYAN BAGAS WIRAHADI KUSUMA | |
+|108082500017 |MARIO FABIO JUAN PANYU | |
+|108082500006 |MUHAMMAD AZIS NABHANI | |
+|108082500029 |MUHAMMAD GATHAN SABIAN SAILI | |
 
-Program mengimplementasikan dua pendekatan pencarian tanpa menggunakan fungsi pencarian atau pengurutan bawaan bahasa pemrograman:
+## 3. Deskripsi Studi Kasus
+Jelaskan masalahnya, dataset yang dipakai (sumber, jumlah data, kolom), dan fitur aplikasi.
 
--Versi Iteratif: Mencari target_id menggunakan perulangan while dengan memperbarui batas indeks low, mid, dan high.
+## 4. Deskripsi Dua Algoritma
+### 4.1 Versi Iteratif
+Penjelasan singkat + potongan kode/pseudocode.
 
--Versi Rekursif: Mencari target_id dengan memanggil fungsi secara berulang pada rentang indeks yang menyempit hingga mencapai base case.
+### 4.2 Versi Rekursif
+Penjelasan singkat + potongan kode/pseudocode. Sebutkan **base case** dan **recursive case**.
 
-Untuk input katalog terurut dan target_id yang sama, kedua versi diwajibkan menghasilkan output yang identik berupa indeks dan informasi produk jika ditemukan, atau penanda tidak ditemukan (-1 / "Produk tidak ditemukan") jika id_produk tidak ada dalam katalog. Selanjutnya, kinerja kedua versi diuji pada beberapa ukuran input n untuk membandingkan running time rata-rata dengan hasil analisis kompleksitas secara teori.
+### 4.3 Alasan Pemilihan
+Kenapa algoritma ini cocok untuk studi kasus kalian?
 
-## Deskripsi Dua Algoritma(Iteratif dan Rekursif)
-Kedua algoritma menerapkan pencarian biner (Binary Search) pada daftar produk yang sudah terurut naik berdasarkan id_produk, tanpa menggunakan fungsi pencarian bawaan. Pada setiap langkah, ruang pencarian dibagi dua menggunakan indeks tengah (mid) sehingga ukuran data yang diperiksa berkurang setengahnya.
+## 5. Cara Menjalankan Aplikasi
+```bash
+# contoh untuk HTML/JS murni
+git clone https://github.com/[username]/[nama-repo].git
+cd [nama-repo]/src
+# buka index.html di browser (atau pakai ekstensi Live Server di VS Code)
+```
+Tuliskan juga kebutuhan instalasi jika memakai Flask, Django, Node.js, dan lain-lain.
 
--Binary Search Iteratif: Menggunakan perulangan while selama batas bawah (low) belum melewati batas atas (high). Di tiap iterasi, program menghitung mid = low + (high - low) // 2 dan membandingkan katalog[mid]["id_produk"] dengan target_id. Jika cocok, indeks/produk langsung dikembalikan; jika target_id lebih besar, low digeser ke mid + 1; jika lebih kecil, high digeser ke mid - 1. Jika perulangan selesai tanpa kecocokan, algoritma mengembalikan penanda tidak ditemukan (-1 / "Produk tidak ditemukan").
+## 6. Screenshot Aplikasi
+Simpan gambar di folder `screenshots/`, lalu tampilkan:
 
--Binary Search Rekursif: Menggunakan fungsi yang memanggil dirinya sendiri dengan batas rentang pencarian (low dan high) yang dipersempit di setiap pemanggilan. Base case terjadi ketika low > high (data tidak ditemukan, mengembalikan -1 / "Produk tidak ditemukan") atau ketika nilai di indeks mid sama dengan target_id (mengembalikan indeks/produk). Jika belum cocok, fungsi memanggil dirinya ke separuh kanan (mid + 1 sampai high) atau separuh kiri (low sampai mid - 1).
+![Tampilan utama](screenshots/tampilan-utama.png)
+![Hasil pengukuran](screenshots/hasil-pengukuran.png)
 
-Dengan input katalog terurut dan target_id yang sama, kedua versi menghasilkan keputusan pencarian, indeks, dan informasi produk yang identik, namun berbeda pada mekanisme kontrol alur (perulangan vs. call stack rekursi).
+## 7. Grafik Perbandingan Running Time
+![Grafik running time](screenshots/grafik-running-time.png)
+
+| n (ukuran masukan) | Iteratif (ms) | Rekursif (ms) |
+|---|---|---|
+| | | |
+
+Jelaskan cara mengukur: fungsi yang dipakai (misalnya `performance.now()` / `time.perf_counter()`), berapa kali diulang, dan bahwa yang diukur **hanya proses algoritma**, bukan tampilan.
+
+## 8. Tabel Kelas Kompleksitas
+| Versi | Relasi / Hitungan | Best case | Worst case | Average case | Kelas |
+|---|---|---|---|---|---|
+| Iteratif | T(n) = … | | | | O(…) |
+| Rekursif | T(n) = … | | | | O(…) |
+
+Tuliskan langkah perhitungannya (aturan penjumlahan untuk iteratif, metode substitusi untuk rekursif).
+
+## 9. Analisis Perbandingan
+Bandingkan hasil grafik dengan hasil perhitungan:
+- Apakah bentuk grafik sesuai dengan kelas kompleksitas?
+- Versi mana yang lebih cepat dan kenapa? (overhead pemanggilan fungsi, stack, dll.)
+- Kapan sebaiknya memakai versi iteratif atau rekursif?
+
+## 10. Referensi
+1. Levitin, A. *Introduction to the Design and Analysis of Algorithms*, 3rd ed.
+2. Neapolitan, R. *Foundations of Algorithms*, 5th ed.
+3. [Sumber dataset]
+4. [Sumber lain]
