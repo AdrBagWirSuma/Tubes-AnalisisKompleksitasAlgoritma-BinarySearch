@@ -159,9 +159,9 @@
       <header>
         <h1>Pengukur Running Time: Iteratif vs Rekursif</h1>
         <p>
-          Template Tugas Besar Analisis Kompleksitas Algoritma. Ganti algoritma
-          contoh di <code>src/algoritma.js</code> dengan algoritma dari nomor
-          studi kasus kelompokmu, lalu klik <b>Jalankan pengukuran</b>.
+          Data diukur oleh <code>benchmark.py</code> (Python) lalu ditampilkan di
+          sini. Klik <b>Jalankan pengukuran</b> untuk memuat ulang hasil dari
+          <code>hasil_benchmark.json</code>.
         </p>
       </header>
 
@@ -172,13 +172,13 @@
             Salin tabel (Markdown)
           </button>
           <span class="status" id="status" role="status"
-            >Algoritma contoh: menjumlahkan elemen array (O(n)).</span
+            >Memuat hasil dari hasil_benchmark.json...</span
           >
         </div>
         <p class="note">
-          Yang diukur hanya proses algoritma dengan
-          <code>performance.now()</code>, diulang beberapa kali lalu
-          dirata-rata. Data dibuat ulang untuk setiap n, dan dipakai sama untuk
+          Yang diukur hanya proses pencarian dengan <code>time.perf_counter()</code> di
+          Python, dengan kondisi worst case (target tidak ada di katalog). Setiap ukuran
+          n diulang 2.000 kali lalu dirata-rata. Data dan target yang sama dipakai untuk
           kedua versi supaya adil.
         </p>
       </section>
@@ -220,22 +220,11 @@
       </section>
     </main>
 
-    <script src="algoritma.js"></script>
     <script>
       (() => {
         "use strict";
         const $ = (id) => document.getElementById(id);
         let hasil = [];
-
-        function ukur(fn, data) {
-          let total = 0;
-          for (let k = 0; k < ULANG; k++) {
-            const t0 = performance.now();
-            fn(data);
-            total += performance.now() - t0;
-          }
-          return total / ULANG;
-        }
 
         function gambar() {
           const cv = $("cv"),
@@ -306,8 +295,8 @@
             const tr = document.createElement("tr");
             [
               h.n.toLocaleString("id-ID"),
-              h.it.toFixed(4),
-              h.rek.toFixed(4),
+              h.it.toFixed(6),
+              h.rek.toFixed(6),
             ].forEach((v) => {
               const td = document.createElement("td");
               td.textContent = v;
@@ -319,45 +308,35 @@
             "| n (ukuran masukan) | Iteratif (ms) | Rekursif (ms) |\n|---|---|---|\n" +
             hasil
               .map(
-                (h) => `| ${h.n} | ${h.it.toFixed(4)} | ${h.rek.toFixed(4)} |`,
+                (h) => `| ${h.n} | ${h.it.toFixed(6)} | ${h.rek.toFixed(6)} |`,
               )
               .join("\n");
           gambar();
         }
 
-        $("run").onclick = async () => {
+        async function muatHasilPython() {
           $("run").disabled = true;
           $("copy").disabled = true;
-          hasil = [];
-          for (const n of UKURAN_N) {
-            $("status").textContent =
-              `Mengukur n = ${n.toLocaleString("id-ID")}…`;
-            await new Promise((r) => setTimeout(r, 30));
-            const data = buatData(n);
-            if (versiIteratif(data) !== versiRekursif(data)) {
-              $("status").textContent =
-                `Hasil iteratif dan rekursif BERBEDA pada n = ${n}. Periksa algoritmamu.`;
-              $("run").disabled = false;
-              return;
-            }
-            try {
-              hasil.push({
-                n,
-                it: ukur(versiIteratif, data),
-                rek: ukur(versiRekursif, data),
-              });
-            } catch (e) {
-              $("status").textContent =
-                `Gagal pada n = ${n}: ${e.message}. Rekursi terlalu dalam? Kurangi n atau ubah rekursinya.`;
-              break;
-            }
+          $("status").textContent = "Memuat hasil_benchmark.json...";
+          try {
+            const res = await fetch("hasil_benchmark.json", { cache: "no-store" });
+            if (!res.ok) throw new Error("File belum ada. Jalankan benchmark.py dulu.");
+            const json = await res.json();
+            hasil = json.map((h) => ({ n: h.n, it: h.iteratif_ms, rek: h.rekursif_ms }));
             tampil();
+            $("status").textContent =
+              `Selesai: ${hasil.length} ukuran n dari benchmark.py (worst case).`;
+            $("copy").disabled = !hasil.length;
+          } catch (e) {
+            $("status").textContent = `Gagal: ${e.message}`;
+          } finally {
+            $("run").disabled = false;
           }
-          $("status").textContent =
-            `Selesai: ${hasil.length} ukuran n diukur, masing-masing diulang ${ULANG} kali. Hasil iteratif dan rekursif sama ✓`;
-          $("run").disabled = false;
-          $("copy").disabled = !hasil.length;
-        };
+        }
+
+        $("run").onclick = muatHasilPython;
+        muatHasilPython();
+        
         $("copy").onclick = () =>
           navigator.clipboard.writeText($("md").textContent).then(
             () =>
