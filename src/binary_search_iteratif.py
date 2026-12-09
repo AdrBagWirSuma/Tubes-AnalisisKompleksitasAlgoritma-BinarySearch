@@ -18,7 +18,7 @@ def binary_search_iteratif(data, target_id):
     while low <= high:
         mid = (low + high) // 2
 
-        product_id = int(data[mid]["productId"])
+        product_id = data[mid]["productId"]
 
         if product_id == target_id:
             return mid
