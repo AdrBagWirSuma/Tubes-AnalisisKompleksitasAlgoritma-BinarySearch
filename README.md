@@ -9,13 +9,28 @@
 ## 2. Anggota Kelompok
 | NIM | Nama Lengkap | Kontribusi |
 |---|---|---|
-|108082500026 |ADRIYAN BAGAS WIRAHADI KUSUMA | |
+|108082500026 |ADRIYAN BAGAS WIRAHADI KUSUMA |Manajemen repositori github, Menyusun README.MD(Bagian 1-3, 5) |
 |108082500017 |MARIO FABIO JUAN PANYU | |
 |108082500006 |MUHAMMAD AZIS NABHANI | |
-|108082500029 |MUHAMMAD GATHAN SABIAN SAILI | |
+|108082500029 |MUHAMMAD GATHAN SABIAN SAILI |Membuat draf analisis T(n) di kertas, |
 
 ## 3. Deskripsi Studi Kasus
-Jelaskan masalahnya, dataset yang dipakai (sumber, jumlah data, kolom), dan fitur aplikasi.
+Pada platform e-commerce dan sistem manajemen inventaris ritel, pencocokan cepat detail produk berdasarkan kode identitas unik (`productId`) dibutuhkan saat pemrosesan keranjang belanja, pengecekan stok, maupun layanan pemindaian SKU/katalog internal. Karena jumlah item dalam katalog dapat mencapai ribuan hingga ratusan ribu entri, metode pencarian berurutan (linear) menjadi kurang efisien seiring bertambahnya volume data, sehingga diterapkan algoritma **Binary Search** pada daftar produk yang telah tersusun terurut naik (*ascending*) berdasarkan `productId`.
+
+### Dataset yang Digunakan
+- **Sumber Dataset:** Katalog Produk Ritel H&M (`handm.csv`, diperoleh dari Kaggle) yang telah dibersihkan dari duplikasi ID dan disusun terurut naik berdasarkan `productId` secara deterministik melalui modul `src/generator.py` tanpa menggunakan fungsi pengurutan maupun pencarian bawaan.
+- **Jumlah Data:** Terdiri dari **9.677 baris data mentah** dengan **7.671 produk unik** (berdasarkan `productId`), yang kemudian disesuaikan secara terurut naik untuk pengujian minimal 5 ukuran masukan $n$ (mulai dari $n = 1.000$ hingga $n = 1.000.000$ entri).
+- **Kolom Utama yang Digunakan (dari total 16 kolom):**
+  - `productId` *(integer, unik, terurut naik)* — kunci utama pencarian Binary Search.
+  - `productName` *(string)* — nama produk katalog (terdapat 3.246 nama produk unik).
+  - `brandName` *(string)* — merek produk (`H&M`).
+  - `price` *(float)* — harga produk dalam USD (rentang `$3.99` hingga `$469.00`).
+  - `mainCatCode` *(string)* — kode kategori utama produk (mencakup 355 kategori).
+  - `colorName` & `stockState` *(string)* — informasi warna dan status ketersediaan produk (`Available`).
+
+### Kontrak Input dan Output
+- **Input:** Daftar objek/kamus produk terurut naik berdasarkan `productId` berukuran $n$, serta satu nilai `target_id` bertipe integer yang dicari.
+- **Output:** Kedua versi algoritma (iteratif dan rekursif) wajib mengembalikan hasil yang identik untuk masukan yang sama, yaitu indeks beserta detail produk (`productId`, `productName`, `price`, `mainCatCode`, `colorName`) jika ditemukan, atau nilai `-1` (pesan *"Produk tidak ditemukan"*) apabila `target_id` tidak terdapat di dalam katalog.
 
 ## 4. Deskripsi Dua Algoritma
 ### 4.1 Versi Iteratif
@@ -30,8 +45,8 @@ Kenapa algoritma ini cocok untuk studi kasus kalian?
 ## 5. Cara Menjalankan Aplikasi
 ```bash
 # contoh untuk HTML/JS murni
-git clone https://github.com/[username]/[nama-repo].git
-cd [nama-repo]/src
+git clone https://github.com/AdrBagWirSuma/Tubes-AnalisisKompleksitasAlgoritma-BinarySearch.git
+cd Tubes-AnalisisKompleksitasAlgoritma-BinarySearch/src
 # buka index.html di browser (atau pakai ekstensi Live Server di VS Code)
 ```
 Tuliskan juga kebutuhan instalasi jika memakai Flask, Django, Node.js, dan lain-lain.
