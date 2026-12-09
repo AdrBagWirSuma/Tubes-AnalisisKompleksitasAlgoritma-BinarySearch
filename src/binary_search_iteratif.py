@@ -56,46 +56,10 @@ def tampilkan_hasil(data, target_id):
         
 
 if __name__ == "__main__":
+    from generator import generate_data
 
-    # Contoh data produk yang sudah terurut berdasarkan productId
-    data_produk = [
-        {
-            "productId": 1001,
-            "productName": "Basic T-Shirt",
-            "price": 9.99,
-            "mainCatCode": "T001",
-            "colorName": "Black"
-        },
-        {
-            "productId": 1002,
-            "productName": "Slim Fit Jeans",
-            "price": 29.99,
-            "mainCatCode": "T002",
-            "colorName": "Blue"
-        },
-        {
-            "productId": 1003,
-            "productName": "Cotton Hoodie",
-            "price": 39.99,
-            "mainCatCode": "T003",
-            "colorName": "Grey"
-        },
-        {
-            "productId": 1004,
-            "productName": "Casual Jacket",
-            "price": 49.99,
-            "mainCatCode": "T004",
-            "colorName": "Brown"
-        },
-        {
-            "productId": 1005,
-            "productName": "Sport Pants",
-            "price": 24.99,
-            "mainCatCode": "T005",
-            "colorName": "Black"
-        }
-    ]
+    # Ambil 1.000 data produk asli terurut dari analisis/handm.csv
+    data_produk = generate_data(1000)
 
     target_id = int(input("Masukkan Product ID yang dicari: "))
-
     tampilkan_hasil(data_produk, target_id)
