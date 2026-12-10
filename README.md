@@ -9,10 +9,10 @@
 ## 2. Anggota Kelompok
 | NIM | Nama Lengkap | Kontribusi |
 |---|---|---|
-|108082500026 |ADRIYAN BAGAS WIRAHADI KUSUMA |Manajemen repositori github, Menyusun README.MD(Bagian 1-3, 5) |
-|108082500017 |MARIO FABIO JUAN PANYU | |
-|108082500006 |MUHAMMAD AZIS NABHANI | |
-|108082500029 |MUHAMMAD GATHAN SABIAN SAILI |Membuat draf analisis T(n) di kertas, |
+|108082500026 |ADRIYAN BAGAS WIRAHADI KUSUMA |Manajemen repositori github, Menyusun README.md(Bagian 1-3, 5, dan 9-10), Pengerjaan Benchmark.py, manage pembagian tugas antar anggota, tes jalan nya program python dan grafik running time |
+|108082500017 |MARIO FABIO JUAN PANYU |Pengerjaan generator.py dan pembenaran untuk jalan nya python tertampil di html, Menyusun README.md(bagian 4 dan 6-8), tes jalan nya program python dan grafik running time |
+|108082500006 |MUHAMMAD AZIS NABHANI |Membuat analisis T(n) kedua versi, best case & worst case di kertas, Pengerjaan binary_search_iteratif.py, dan tes jalan nya program python dan grafik running time |
+|108082500029 |MUHAMMAD GATHAN SABIAN SAILI |Membuat draf analisis T(n) Binary Search di kertas, tes jalan nya program python dan grafik running time, Pengerjaan binary_search_rekursif.py, dan membuat ppt |
 
 ## 3. Deskripsi Studi Kasus
 Pada platform e-commerce dan sistem manajemen inventaris ritel, pencocokan cepat detail produk berdasarkan kode identitas unik (`productId`) dibutuhkan saat pemrosesan keranjang belanja, pengecekan stok, maupun layanan pemindaian SKU/katalog internal. Karena jumlah item dalam katalog dapat mencapai ribuan hingga ratusan ribu entri, metode pencarian berurutan (linear) menjadi kurang efisien seiring bertambahnya volume data, sehingga diterapkan algoritma **Binary Search** pada daftar produk yang telah tersusun terurut naik (*ascending*) berdasarkan `productId`.
