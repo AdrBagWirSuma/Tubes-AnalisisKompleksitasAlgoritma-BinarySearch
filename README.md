@@ -34,13 +34,29 @@ Pada platform e-commerce dan sistem manajemen inventaris ritel, pencocokan cepat
 
 ## 4. Deskripsi Dua Algoritma
 ### 4.1 Versi Iteratif
-Penjelasan singkat + potongan kode/pseudocode.
+![Code Iteratif](screenshots/Binary_Search_Iteratif.png)
+**Penjelasan:**
+- Pencarian dimulai dengan dua penunjuk, `low` (awal) dan `high` (akhir), yang mencakup seluruh daftar.
+- Di setiap iterasi, elemen tengah dihitung dengan `mid = (low + high) // 2`, lalu `productId` di posisi tersebut dibandingkan dengan `target_id`.
+- Jika sama, indeks langsung dikembalikan. Jika productId tengah lebih kecil, pencarian dilanjutkan ke bagian kanan (`low = mid + 1`). Jika lebih besar, pencarian dilanjutkan ke bagian kiri (high = mid - 1).
+- Setiap langkah membuang setengah rentang pencarian. Jika rentang habis (`low > high`), produk tidak ada dan fungsi mengembalikan `-1`.
+- Karena pengulangan memakai `while`, tidak ada pemanggilan fungsi berulang, dan penggunaan memori tetap (konstan).
 
 ### 4.2 Versi Rekursif
-Penjelasan singkat + potongan kode/pseudocode. Sebutkan **base case** dan **recursive case**.
+![Code Rekursif](Binary_Search_Iteratif.png)
+**Penjelasan:**
+- Algoritmanya sama dengan versi iteratif, tetapi pengulangan diganti dengan pemanggilan fungsi itu sendiri dengan rentang kiri dan kanan yang lebih kecil.
+- **Base case** (kasus berhenti) ada dua:
+  - `id_tengah == target_id`: produk ditemukan, indeks tengah dikembalikan.
+  - `kiri > kanan:` rentang kosong, produk tidak ditemukan, dan `-1` dikembalikan.
+- Recursive case (kasus rekursi): jika `id_tengah < target_id`, fungsi dipanggil untuk bagian kanan (`tengah + 1`). Jika tidak, fungsi dipanggil untuk bagian kiri (`tengah - 1`).
+- Setiap pemanggilan menyimpan data di call stack, sehingga kedalaman rekursi sekitar log₂(n). Ini menjadi bahan untuk analisis memori di bagian 9.
 
 ### 4.3 Alasan Pemilihan
-Kenapa algoritma ini cocok untuk studi kasus kalian?
+- Binary search hanya bisa dipakai jika data terurut. Katalog sudah diurutkan naik berdasarkan `productId` lewat `generator.py`, sehingga syarat ini terpenuhi.
+- Katalog bisa mencapai 1.000.000 entri. Pencarian linear membutuhkan rata-rata sekitar n/2 perbandingan, sedangkan binary search hanya sekitar log₂(n), atau kurang lebih 20 perbandingan untuk n = 1.000.000.
+- Dengan dua versi, perbandingan cara implementasi (perulangan vs rekursi) dapat dilakukan tanpa mengubah logika pencariannya, sehingga perbandingan running time menjadi adil.
+- Kedua versi menghasilkan output yang sama, dan `benchmark.py` sudah memverifikasi hal ini.
 
 ## 5. Cara Menjalankan Aplikasi
 ```bash
@@ -67,24 +83,49 @@ Simpan gambar di folder `screenshots/`, lalu tampilkan:
 ##### 6.2.3 Hasil Pengukuran Dari Azis
 ![Hasil pengukuran3](screenshots/WhatsAppImage(2026-12-10)-at-14.40.31(Azis).png)
 ##### 6.2.4 Hasil Pengukuran Dari Gathan
-![Hasil pengukuran4](screenshots/Screenshot.png)
+![Hasil pengukuran4](screenshots/WhatsApp%20Image%202026-12-11%20at%2019.23.59(Gathan).jpeg)
 
 ## 7. Grafik Perbandingan Running Time
-![Grafik running time](screenshots/grafik-running-time.png)
+![Grafik running time](screenshots/WhatsApp%20Image%202026-12-11%20at%2019.23.59(Gathan).jpeg)
 
 | n (ukuran masukan) | Iteratif (ms) | Rekursif (ms) |
 |---|---|---|
-| | | |
+| 1000 | 0.000577 | 0.000773 |
+| 5000 | 0.000766 | 0.001084 |
+| 10000 | 0.000779 | 0.001086 |
+| 50000 | 0.001113 | 0.001459 |
+| 100000 | 0.001224 | 0.001222 |
+| 500000 | 0.001195 | 0.001461 |
+| 1000000 | 0.001214 | 0.001659 |
 
-Jelaskan cara mengukur: fungsi yang dipakai (misalnya `performance.now()` / `time.perf_counter()`), berapa kali diulang, dan bahwa yang diukur **hanya proses algoritma**, bukan tampilan.
+Waktu diukur menggunakan `time.perf_counter()` di Python. Setiap ukuran n diulang 2.000 kali, lalu hasilnya dirata-rata. Yang diukur hanya proses pencarian (algoritma), bukan proses menampilkan hasil. Kondisi yang diuji adalah worst case, yaitu ID yang dicari tidak ada di katalog. Data dan target yang sama dipakai untuk kedua versi.
 
 ## 8. Tabel Kelas Kompleksitas
 | Versi | Relasi / Hitungan | Best case | Worst case | Average case | Kelas |
 |---|---|---|---|---|---|
-| Iteratif | T(n) = … | | | | O(…) |
-| Rekursif | T(n) = … | | | | O(…) |
+| Iteratif | T(n) = log₂(n) + 1 | O(1) | O(log n) | O(log n) | O(log n) |
+| Rekursif | T(n) = T(n/2) + c | O(1) | O(log n) | O(log n) | O(log n) |
 
-Tuliskan langkah perhitungannya (aturan penjumlahan untuk iteratif, metode substitusi untuk rekursif).
+**Versi Iteratif**
+Setiap perulangan membagi rentang pencarian menjadi dua, sehingga jumlah perulangan maksimal adalah log₂(n) + 1.
+- Best case: data yang dicari berada di posisi tengah pada perulangan pertama, sehingga T(n) = 1 dan kelasnya O(1).
+- Worst case: rentang dibagi dua terus-menerus sampai habis, sehingga T(n) = log₂(n) + 1 dan kelasnya O(log n).
+- Average case: jumlah perulangan rata-rata sebanding dengan log₂(n), sehingga kelasnya O(log n).
+Perhitungan dilakukan dengan aturan penjumlahan. Setiap perulangan memiliki biaya konstan, lalu dikalikan dengan jumlah perulangan, yaitu log₂(n).
+
+**Versi Rekursif**
+Setiap pemanggilan fungsi memproses separuh rentang data dan memanggil dirinya sendiri dengan ukuran setengahnya. Hubungan biayanya dapat dinyatakan dengan rekurensi:
+T(n) = T(n/2) + c
+dengan c adalah biaya konstan untuk satu pemanggilan.
+- Best case: data ditemukan pada pemanggilan pertama, sehingga T(n) = c dan kelasnya O(1).
+- Worst case: T(n) = T(n/2) + c, sehingga kelasnya O(log n).
+- Average case: kelasnya O(log n).
+Pembuktian worst case dilakukan dengan metode substitusi:
+1. T(n) = T(n/2) + c
+2. T(n) = T(n/4) + 2c
+3. T(n) = T(n/8) + 3c
+4. Setelah k langkah: T(n) = T(n/2ᵏ) + k·c
+5. Rentang habis ketika n/2ᵏ = 1, yaitu saat k = log₂(n). Maka T(n) = T(1) + c·log₂(n), sehingga T(n) = O(log n).
 
 ## 9. Analisis Perbandingan
 Bandingkan hasil grafik dengan hasil perhitungan:
