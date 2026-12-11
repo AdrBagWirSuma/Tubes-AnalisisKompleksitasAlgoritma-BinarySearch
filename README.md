@@ -61,9 +61,9 @@ Simpan gambar di folder `screenshots/`, lalu tampilkan:
 ##### Hasil Pengukuran
 ![Hasil pengukuran1](screenshots/Screenshot(2026-12-09)-224341(Adriyan).png)
 
-![Hasil pengukuran2](screenshots\WhatsAppImage(2026-12-09)-at-22.25.12(Mario).jpeg)
+![Hasil pengukuran2](screenshots\WhatsAppImage(2026-12-09)-at-22.25.12(Mario).png)
 
-![Hasil pengukuran3](screenshots\WhatsAppImage(2026-12-10)-at-14.40.31(Azis).jpeg)
+![Hasil pengukuran3](screenshots\WhatsAppImage(2026-12-10)-at-14.40.31(Azis).png)
 
 ![Hasil pengukuran4](screenshots/Screenshot.png)
 
