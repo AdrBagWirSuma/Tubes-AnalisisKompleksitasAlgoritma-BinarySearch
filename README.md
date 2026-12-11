@@ -43,7 +43,7 @@ Pada platform e-commerce dan sistem manajemen inventaris ritel, pencocokan cepat
 - Karena pengulangan memakai `while`, tidak ada pemanggilan fungsi berulang, dan penggunaan memori tetap (konstan).
 
 ### 4.2 Versi Rekursif
-![Code Rekursif](Binary_Search_Iteratif.png)
+![Code Rekursif](screenshots/Binary_Search_Rekursif.png)
 **Penjelasan:**
 - Algoritmanya sama dengan versi iteratif, tetapi pengulangan diganti dengan pemanggilan fungsi itu sendiri dengan rentang kiri dan kanan yang lebih kecil.
 - **Base case** (kasus berhenti) ada dua:
