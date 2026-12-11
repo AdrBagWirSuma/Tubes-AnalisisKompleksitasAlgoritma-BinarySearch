@@ -54,17 +54,19 @@ Tuliskan juga kebutuhan instalasi jika memakai Flask, Django, Node.js, dan lain-
 ## 6. Screenshot Aplikasi
 Simpan gambar di folder `screenshots/`, lalu tampilkan:
 
-##### Tampilan Utama
+#### 6.1 Tampilan Utama
 ![Tampilan utama](screenshots/tampilan-utama.png)
 
 
-##### Hasil Pengukuran
+#### 6.2 Hasil Pengukuran
+
+##### 6.2.1 Hasil Pengukuran Dari Adriyan
 ![Hasil pengukuran1](screenshots/Screenshot(2026-12-09)-224341(Adriyan).png)
-
+##### 6.2.2 Hasil Pengukuran Dari Mario
 ![Hasil pengukuran2](screenshots/WhatsAppImage(2026-12-09)-at-22.25.12(Mario).png)
-
+##### 6.2.3 Hasil Pengukuran Dari Azis
 ![Hasil pengukuran3](screenshots/WhatsAppImage(2026-12-10)-at-14.40.31(Azis).png)
-
+##### 6.2.4 Hasil Pengukuran Dari Gathan
 ![Hasil pengukuran4](screenshots/Screenshot.png)
 
 ## 7. Grafik Perbandingan Running Time
