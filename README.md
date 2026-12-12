@@ -152,5 +152,5 @@ Bandingkan hasil grafik dengan hasil perhitungan:
 ## 10. Referensi
 1. Levitin, A. *Introduction to the Design and Analysis of Algorithms*, 3rd ed.
 2. Neapolitan, R. *Foundations of Algorithms*, 5th ed.
-3. Kaggle. *H&M Product Catalog Dataset (`handm.csv`)*. Tersedia di: [https://www.kaggle.com/datasets/niharpatel03/h-and-m-product-dataset].
+3. Kaggle. *H&M Product Catalog Dataset (`handm.csv`)*. Tersedia di: [Link Kaggle Datasets](https://www.kaggle.com/datasets/niharpatel03/h-and-m-product-dataset).
 4. Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. *Introduction to Algorithms*, 3rd ed., MIT Press.
