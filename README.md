@@ -141,8 +141,8 @@ Bandingkan hasil grafik dengan hasil perhitungan:
   **Jawab:**
   - Secara keseluruhan, **versi Iteratif lebih cepat** daripada versi Rekursif (terlihat unggul di 6 dari 7 ukuran uji: $n = 1.000$, $5.000$, $10.000$, $50.000$, $500.000$, dan $1.000.000$).
   - Meskipun keduanya memiliki kompleksitas waktu yang sama ($O(\log n)$), terdapat selisih waktu konstan karena faktor implementasi:
-  1. **Overhead pemanggilan fungsi:** Versi rekursif memanggil dirinya sendiri berulang kali sehingga harus melakukan proses alokasi parameter dan alamat kembali (*return address*), sedangkan versi iteratif cukup memperbarui variabel `low` dan `high` di dalam perulangan `while`.
-  2. **Call stack & memori:** Setiap pemanggilan rekursif di Python membentuk *stack frame* baru di memori (kompleksitas ruang **$O(\log n)$**), ditambah pengecekan kondisi `if kanan is None:` pada tiap pemanggilan, serta Python tidak menerapkan *Tail Call Optimization (TCO)*. Sebaliknya, versi iteratif hanya memakai memori tambahan konstan **$O(1)$**.
+    1. **Overhead pemanggilan fungsi:** Versi rekursif memanggil dirinya sendiri berulang kali sehingga harus melakukan proses alokasi parameter dan alamat kembali (*return address*), sedangkan versi iteratif cukup memperbarui variabel `low` dan `high` di dalam perulangan `while`.
+    2. **Call stack & memori:** Setiap pemanggilan rekursif di Python membentuk *stack frame* baru di memori (kompleksitas ruang **$O(\log n)$**), ditambah pengecekan kondisi `if kanan is None:` pada tiap pemanggilan, serta Python tidak menerapkan *Tail Call Optimization (TCO)*. Sebaliknya, versi iteratif hanya memakai memori tambahan konstan **$O(1)$**.
 
 - Kapan sebaiknya memakai versi iteratif atau rekursif?
   **Jawab:**
