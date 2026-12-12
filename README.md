@@ -71,7 +71,7 @@ Tuliskan juga kebutuhan instalasi jika memakai Flask, Django, Node.js, dan lain-
 Simpan gambar di folder `screenshots/`, lalu tampilkan:
 
 #### 6.1 Tampilan Utama
-![Tampilan utama](screenshots/tampilan-utama.png)
+![Tampilan utama](screenshots/image.png)
 
 
 #### 6.2 Hasil Pengukuran
@@ -130,11 +130,27 @@ Pembuktian worst case dilakukan dengan metode substitusi:
 ## 9. Analisis Perbandingan
 Bandingkan hasil grafik dengan hasil perhitungan:
 - Apakah bentuk grafik sesuai dengan kelas kompleksitas?
+  **Jawab:**
+  - **Sesuai dengan kelas $O(\log n)$.** Berdasarkan perhitungan di Bagian 8, ketika ukuran masukan $n$ meningkat $1.000\times$ lipat (dari $n = 1.000$ ke $n = 1.000.000$), jumlah langkah *worst case* $\log_2(n) + 1$ hanya bertambah dari sekitar $11$ langkah menjadi sekitar $21$ langkah (naik sekitar **$2\times$ lipat**), bukan $1.000\times$ seperti algoritma linear $O(n)$.
+  - Hasil pengukuran pada Bagian 7 menunjukkan pola yang sangat sejalan dengan teori tersebut:
+  - **Iteratif:** naik dari `0.000577 ms` ($n = 1.000$) menjadi `0.001214 ms` ($n = 1.000.000$), atau hanya sekitar **$2{,}1\times$ lipat**.
+  - **Rekursif:** naik dari `0.000773 ms` ($n = 1.000$) menjadi `0.001659 ms` ($n = 1.000.000$), atau sekitar **$2{,}1\times$ lipat**.
+  - Pada grafik terlihat kurva melonjak lebih cepat di $n$ kecil ($1.000 \rightarrow 50.000$) lalu melandai pada $n$ besar ($100.000 \rightarrow 1.000.000$), yang merupakan ciri khas kurva logaritmik. Fluktuasi tipis seperti titik yang berhimpitan pada $n = 100.000$ (`0.001224 ms` vs `0.001222 ms`) atau sedikit penurunan pada $n = 500.000$ wajar terjadi karena skala waktunya sangat kecil (sekitar $0{,}001\text{ ms}$), sehingga mudah terpengaruh aktivitas penjadwalan OS dan *cache* CPU.
+
 - Versi mana yang lebih cepat dan kenapa? (overhead pemanggilan fungsi, stack, dll.)
+  **Jawab:**
+  - Secara keseluruhan, **versi Iteratif lebih cepat** daripada versi Rekursif (terlihat unggul di 6 dari 7 ukuran uji: $n = 1.000$, $5.000$, $10.000$, $50.000$, $500.000$, dan $1.000.000$).
+  - Meskipun keduanya memiliki kompleksitas waktu yang sama ($O(\log n)$), terdapat selisih waktu konstan karena faktor implementasi:
+  1. **Overhead pemanggilan fungsi:** Versi rekursif memanggil dirinya sendiri berulang kali sehingga harus melakukan proses alokasi parameter dan alamat kembali (*return address*), sedangkan versi iteratif cukup memperbarui variabel `low` dan `high` di dalam perulangan `while`.
+  2. **Call stack & memori:** Setiap pemanggilan rekursif di Python membentuk *stack frame* baru di memori (kompleksitas ruang **$O(\log n)$**), ditambah pengecekan kondisi `if kanan is None:` pada tiap pemanggilan, serta Python tidak menerapkan *Tail Call Optimization (TCO)*. Sebaliknya, versi iteratif hanya memakai memori tambahan konstan **$O(1)$**.
+
 - Kapan sebaiknya memakai versi iteratif atau rekursif?
+  **Jawab:**
+  - **Gunakan versi Iteratif** untuk **sistem produksi e-commerce** (seperti pencocokan `productId` saat *checkout*, cek stok, atau pemindaian SKU bertrafik tinggi), karena waktu eksekusinya lebih cepat tanpa *overhead* pemanggilan fungsi dan penggunaan memorinya konstan $O(1)$.
+  - **Gunakan versi Rekursif** ketika **keterbacaan dan kejelasan struktur algoritma** lebih diutamakan (misalnya untuk keperluan pembelajaran, dokumentasi, atau prototipe *divide-and-conquer* dengan *base case* yang eksplisit). Khusus pada Binary Search, versi rekursif tetap aman dipakai hingga jutaan data karena kedalaman *call stack* untuk $n = 1.000.000$ hanya sekitar $20$ level—masih jauh di bawah batas rekursi bawaan Python (`1000`).
 
 ## 10. Referensi
 1. Levitin, A. *Introduction to the Design and Analysis of Algorithms*, 3rd ed.
 2. Neapolitan, R. *Foundations of Algorithms*, 5th ed.
-3. [Sumber dataset]
-4. [Sumber lain]
+3. Kaggle. *H&M Product Catalog Dataset (`handm.csv`)*. Tersedia di: [https://www.kaggle.com/datasets/niharpatel03/h-and-m-product-dataset].
+4. Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. *Introduction to Algorithms*, 3rd ed., MIT Press.
