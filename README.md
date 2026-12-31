@@ -55,7 +55,7 @@ Proyek ini membangun aplikasi web sederhana untuk mencari listing berdasarkan `i
 - Menampilkan hasil pencarian beserta **jumlah langkah/perbandingan** setiap kali pencarian dijalankan.
 - Mengakses kedua algoritma melalui satu kontrak/interface bersama (**Strategy Pattern**) sehingga keduanya dapat saling ditukar tanpa mengubah kode pemanggil.
 - **Input:** Array objek listing berukuran `n` (di mana `id` bertipe numerik) dan `targetId` bertipe numerik.
-- **Output:** Mengembalikan indeks (`-1` bila tidak ditemukan), detail listing bila ditemukan (`id`, `neighbourhood`, `room_type`), serta jumlah langkah/perbandingan.
+- **Output:** Objek `{ index, steps }` — `index` bernilai posisi listing di array (`-1` bila tidak ditemukan) dan `steps` berisi jumlah langkah/perbandingan. Detail listing (`id`, `neighbourhood`, `room_type`) diambil dari `dataTerurut[index]` pada `app.js`.
 
 ---
 
@@ -83,13 +83,13 @@ Kedua algoritma diimplementasikan sendiri menggunakan JavaScript murni (**dilara
 - **Karakteristik:** Setiap langkah membuang setengah sisa data, namun setiap pemanggilan rekursif memakan *call stack* sedalam sekitar `log₂(n)`.
 
 ### 4.3 Arsitektur Strategy Pattern — `src/Algoritma/searchStrategy.js`
-Kedua algoritma dihubungkan lewat satu kontrak bersama (`SearchStrategy`) sehingga `app.js` dan `benchmark.js` dapat menukar algoritma secara dinamis tanpa mengubah logika pemanggil:
+Kedua algoritma mewarisi class dasar `SearchStrategy` sehingga `app.js` dan `benchmark.js` dapat memanggil keduanya melalui kontrak yang sama (`search(records, targetId)` → `{ index, steps }`). File `searchStrategy.js` juga menyediakan `SearchContext` (`setStrategy()`, `getStrategyName()`, `execute()`) sebagai pembungkus pemanggil yang dapat digunakan ulang. Pada `app.js`, instansiasi disimpan dalam objek `strategies` (`new LinearSearch()` dan `new BinarySearch()`) lalu dipanggil secara polimorfik berdasarkan pilihan dropdown pengguna.
 
 ```mermaid
 flowchart TD
-    UI["app.js & benchmark.js (Pemanggil)"] --> CTX["SearchStrategy / SearchContext (searchStrategy.js)"]
-    CTX --> LS["Linear Search Iteratif (linearSearch.js)"]
-    CTX --> BS["Binary Search Rekursif (binarySearch.js)"]
+    UI["app.js & benchmark.js (Pemanggil)"] --> BASE["SearchStrategy / SearchContext (searchStrategy.js)"]
+    BASE --> LS["LinearSearch (linearSearch.js)"]
+    BASE --> BS["BinarySearch (binarySearch.js)"]
 ```
 
 ### 4.4 Relevansi terhadap Studi Kasus
@@ -104,7 +104,7 @@ flowchart TD
 Karena aplikasi menggunakan **ES Module** (`import`/`export`) dan membaca file `AB_NYC_2019.csv` menggunakan `fetch()`, aplikasi **harus dijalankan melalui server lokal (`localhost`)** — bukan dengan membuka `index.html` langsung melalui protokol `file://`.
 
 ### Prasyarat
-- Web browser modern (Chrome, Edge, Firefox, atau lainnya).
+- Web browser modern (Chrome, Edge, Firefox, atau lainnya) dengan koneksi internet untuk memuat Chart.js 4.4.1 dan font Inter dari CDN.
 - **VS Code** dengan ekstensi **Live Server**, *atau* Python 3 (untuk server HTTP lokal bawaan).
 
 ### Langkah Instalasi & Menjalankan Secara Lokal
@@ -146,7 +146,10 @@ Karena aplikasi menggunakan **ES Module** (`import`/`export`) dan membaca file `
      Lalu buka `http://localhost:8000` di browser.
 
 4. **Menggunakan aplikasi:**
-   - Pilih mode algoritma, masukkan `id` listing (contoh: `2539` atau `19677284`), lalu jalankan pencarian untuk melihat data listing dan jumlah langkah perbandingan. Jalankan fitur benchmark untuk menampilkan tabel dan grafik *running time*.
+   - Tunggu hingga status menampilkan **"Dataset siap: 48.895 listing terurut berdasarkan id."** (dataset dimuat dan diurutkan dengan `mergeSortById`).
+   - Pada bagian **1. Cari Listing**, masukkan `id` listing (tersedia *autocomplete* saran ID dan riwayat 5 pencarian terakhir), pilih **Mode Algoritma** (`Linear Search (Iteratif)` atau `Binary Search (Rekursif)`), lalu klik **Cari Listing**.
+   - Lihat ringkasan riwayat hasil (hingga 10 pencarian terakhir) dan kotak **Detail listing** pada bagian **2. Hasil Pencarian**.
+   - Pada bagian **3. Grafik Running Time**, klik **Jalankan Benchmark** untuk menjalankan uji otomatis `n = 100, 200, 400, 600, 800, 1.000` (2.000 ulangan per ukuran) dan menampilkan grafik garis interaktif.
 
 ---
 
@@ -155,12 +158,12 @@ Karena aplikasi menggunakan **ES Module** (`import`/`export`) dan membaca file `
 ### 6.1 Mode Linear Search (Iteratif)
 ![Tampilan Aplikasi — Linear Search](screenshots/app-linear-search.png)
 
-- **Penjelasan:** —
+- **Penjelasan:** Pencarian listing dengan `id = 36487245` (indeks terakhir `48894`, *Hell's Kitchen*, *Private room*) menggunakan mode **Linear Search (Iteratif)**. Karena target berada di posisi paling akhir dari 48.895 listing, algoritma harus memeriksa seluruh elemen satu per satu dan mencatat **48.895 langkah** dengan waktu eksekusi **1,200000 ms**.
 
 ### 6.2 Mode Binary Search (Rekursif)
 ![Tampilan Aplikasi — Binary Search](screenshots/app-binary-search.png)
 
-- **Penjelasan:** —
+- **Penjelasan:** Pencarian `id = 36487245` yang sama menggunakan mode **Binary Search (Rekursif)**. Listing ditemukan di indeks `48894` hanya dalam **16 langkah** (`0,100000 ms`), sesuai batas atas `⌊log₂(48.895)⌋ + 1 = 16`. Tabel riwayat menampilkan perbandingan langsung kedua mode secara berdampingan: **16 langkah** vs **48.895 langkah** (sekitar **3.056× lebih sedikit perbandingan**).
 
 ---
 
@@ -169,22 +172,34 @@ Karena aplikasi menggunakan **ES Module** (`import`/`export`) dan membaca file `
 ![Grafik Running Time vs Ukuran Data](screenshots/grafik-running-time.png)
 
 ### Metodologi Pengukuran
-- Pengukuran waktu menggunakan `performance.now()` di JavaScript.
-- Waktu yang dicatat **hanya** proses eksekusi algoritma pencarian (*search*), tidak termasuk waktu memuat file CSV, proses *sorting* awal, maupun render tampilan/grafik.
-- Data uji diambil dari dataset asli `src/Data/AB_NYC_2019.csv` (dengan *sampling* untuk ukuran kecil, serta duplikasi/*bootstrap* dari data asli jika ukuran uji melampaui 48.895).
-- Ukuran masukan minimal 6 variasi `n` (rentang `n = 100` s.d. `1.000` sesuai perintah soal, dan dapat diperluas hingga `5.000`–`100.000` sesuai deskripsi umum tugas besar).
-- Setiap pengujian diulang `—` kali per ukuran `n` lalu dirata-rata agar hasil tidak terganggu fluktuasi kecil resolusi timer browser.
+- Pengukuran waktu menggunakan `performance.now()` di JavaScript pada browser Google Chrome (headless).
+- Waktu yang dicatat **hanya** proses eksekusi algoritma pencarian (*search*), tidak termasuk waktu memuat file CSV, proses *sorting* awal (`mergeSortById`), maupun render tampilan/grafik.
+- Setiap sesi pengukuran diawali 1 kali pemanasan (*warm-up*) di luar timer agar kompilasi awal JIT engine tidak memengaruhi hasil.
+- Data uji diambil secara merata (*uniform stride sampling*) dari dataset asli terurut `src/Data/AB_NYC_2019.csv` menggunakan fungsi `ambilSampel()` sehingga hasil sampel tetap terurut naik untuk Binary Search.
+- Ukuran masukan mencakup 6 variasi: `n = 100, 200, 400, 600, 800, 1.000`.
+- Setiap kombinasi `(algoritma, ukuran n, skenario)` diulang **2.000 kali** lalu dirata-rata; skenario *average case* memakai generator acak deterministik `mulberry32` dengan `SEED = 41` (`SEED + n` per ukuran) agar hasil dapat direproduksi.
 
-### Tabel Hasil Pengujian Running Time
+### Tabel Hasil Pengujian Running Time (Rata-rata per Pencarian, ms)
 
 | `n` (Ukuran Data) | Linear — Best (ms) | Linear — Average (ms) | Linear — Worst (ms) | Binary — Best (ms) | Binary — Average (ms) | Binary — Worst (ms) |
 | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 100 | — | — | — | — | — | — |
-| 200 | — | — | — | — | — | — |
-| 400 | — | — | — | — | — | — |
-| 600 | — | — | — | — | — | — |
-| 800 | — | — | — | — | — | — |
-| 1.000 | — | — | — | — | — | — |
+| 100 | 0,00035 | 0,00110 | 0,00180 | 0,00030 | 0,00030 | 0,00015 |
+| 200 | 0,00000 | 0,00105 | 0,00210 | 0,00005 | 0,00015 | 0,00015 |
+| 400 | 0,00000 | 0,00135 | 0,00295 | 0,00000 | 0,00020 | 0,00005 |
+| 600 | 0,00005 | 0,00280 | 0,00550 | 0,00000 | 0,00025 | 0,00010 |
+| 800 | 0,00000 | 0,00270 | 0,00535 | 0,00005 | 0,00025 | 0,00010 |
+| 1.000 | 0,00000 | 0,00330 | 0,00840 | 0,00005 | 0,00020 | 0,00015 |
+
+### Tabel Rata-rata Jumlah Langkah / Perbandingan
+
+| `n` (Ukuran Data) | Linear — Best | Linear — Average | Linear — Worst | Binary — Best | Binary — Average | Binary — Worst |
+| ---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 100 | 1 | 50,47 | 100 | 1 | 5,80 | 7 |
+| 200 | 1 | 98,24 | 200 | 1 | 6,78 | 8 |
+| 400 | 1 | 202,07 | 400 | 1 | 7,74 | 9 |
+| 600 | 1 | 291,26 | 600 | 1 | 8,30 | 10 |
+| 800 | 1 | 401,46 | 800 | 1 | 8,74 | 10 |
+| 1.000 | 1 | 497,99 | 1.000 | 1 | 9,00 | 10 |
 
 ---
 
@@ -226,17 +241,20 @@ T(n) = T(n/2) + c     (c = biaya konstan untuk 1 pemanggilan & perbandingan)
 
 | Skenario | Linear Search (Iteratif) | Binary Search (Rekursif) | Alasan Pemilihan |
 | :--- | :--- | :--- | :--- |
-| **Best Case** | `targetId` = elemen pertama (`indeks 0`) | `targetId` = elemen tengah pada langkah pertama (`indeks ⌊(n - 1)/2⌋`) | Keduanya menemukan data tepat pada perbandingan ke-1 (`O(1)`), sehingga menunjukkan batas bawah terbaik masing-masing algoritma. |
-| **Average Case** | `targetId` = elemen di sekitar tengah (`indeks ⌊n/2⌋`) atau rata-rata beberapa target acak | Rata-rata dari sejumlah `targetId` yang tersebar di seluruh rentang array (atau elemen pada kedalaman rata-rata ~`log₂(n)`) | Merepresentasikan pola permintaan admin yang realistis ketika `id` yang dilaporkan pengguna berada di posisi acak. |
-| **Worst Case** | `targetId` tidak ada di dataset (atau berada di indeks terakhir `n - 1`) | `targetId` tidak ada di dataset (memaksa pembagian sampai `kiri > kanan`) | Memaksa kedua algoritma menelusuri batas maksimum langkahnya (`n` untuk Linear, `⌊log₂(n)⌋ + 1` untuk Binary) tanpa *early exit*. |
+| **Best Case** | `targetId = sampel[0].id` (indeks pertama) | `targetId = sampel[⌊(n - 1)/2⌋].id` (indeks tengah pertama) | Keduanya menemukan data tepat pada perbandingan ke-1 (`O(1)`), sehingga menunjukkan batas bawah terbaik masing-masing algoritma. |
+| **Average Case** | `2.000` target `id` acak dari sampel (`mulberry32`, `SEED = 41 + n`) | `2.000` target `id` acak dari sampel (`mulberry32`, `SEED = 41 + n`) | Merepresentasikan pola permintaan admin yang realistis ketika `id` yang dilaporkan pengguna berada di posisi acak, sekaligus bersifat deterministik sehingga hasil uji dapat diulang. |
+| **Worst Case** | `targetId = sampel[n - 1].id + 1` (tidak ada di dataset) | `targetId = sampel[n - 1].id + 1` (tidak ada di dataset) | Memaksa kedua algoritma menelusuri batas maksimum langkahnya (`n` untuk Linear, `⌊log₂(n)⌋ + 1` untuk Binary) tanpa *early exit*. |
 
 ### 9.2 Kesesuaian Hasil Empiris dengan Teori
 
-- **Tren kurva Linear Search (`O(n)`):** —
-- **Tren kurva Binary Search (`O(log n)`):** —
-- **Perbandingan pada `n` kecil & overhead rekursi:** —
-- **Perbandingan jumlah langkah aktual vs teori (`n` vs `log₂(n)`):** —
-- **Fluktuasi pengukuran (jika ada):** —
+- **Tren kurva Linear Search (`O(n)`):** Kurva *worst case* (garis biru titik-titik) naik jelas mengikuti pertumbuhan `n`, dari **0,00180 ms** pada `n = 100` menjadi **0,00840 ms** pada `n = 1.000` (sekitar `4,7×` lebih lama saat `n` membesar `10×`). Kurva *average case* (garis biru putus-putus) juga meningkat konsisten dari **0,00110 ms** menjadi **0,00330 ms**, berada di sekitar setengah waktu *worst case*. Sementara itu, *best case* tetap mendekati `0 ms` karena berhenti di indeks ke-0 (`O(1)`).
+- **Tren kurva Binary Search (`O(log n)`):** Ketiga kurva Binary Search (garis oranye) tampak mendatar di bagian bawah grafik sepanjang `n = 100` hingga `n = 1.000`. Waktu *worst case* hanya berkisar **0,00005–0,00015 ms** dan *average case* berkisar **0,00015–0,00030 ms**. Pada `n = 1.000`, Binary Search tercatat **56× lebih cepat** pada *worst case* (`0,00015 ms` vs `0,00840 ms`) dan **16,5× lebih cepat** pada *average case* (`0,00020 ms` vs `0,00330 ms`).
+- **Perbandingan pada `n` kecil & overhead rekursi:** Pada `n = 100`, selisih waktu *best case* hampir tidak terlihat (`0,00035 ms` pada Linear vs `0,00030 ms` pada Binary) karena keduanya hanya melakukan 1 langkah; di sini *overhead* pemanggilan fungsi rekursif maupun eksekusi loop sangat kecil sehingga berada di kisaran batas resolusi timer. Begitu `n` naik dan lebih dari satu langkah dibutuhkan, penghematan jumlah perbandingan pada Binary Search langsung mengalahkan *overhead* rekursinya.
+- **Perbandingan jumlah langkah aktual vs teori (`n` vs `log₂(n)`):** Jumlah langkah bersifat deterministik dan cocok persis dengan teori:
+  - Linear *worst case* selalu tepat `n` (`100` s.d. `1.000`), dan Linear *average case* mendekati `(n + 1)/2` (`50,47` vs `50,5` di `n = 100`; `497,99` vs `500,5` di `n = 1.000`).
+  - Binary *worst case* selalu tepat `⌊log₂(n)⌋ + 1` (`7` di `n = 100`, `8` di `n = 200`, `9` di `n = 400`, `10` di `n = 600–1.000`), dan *average case* tumbuh logaritmik dari `5,80` hingga `9,00` langkah.
+  - Pada dataset penuh (`n = 48.895`, `id = 36487245`), Linear membutuhkan **48.895 langkah** (`1,200000 ms`) sedangkan Binary hanya **16 langkah** (`0,100000 ms`).
+- **Fluktuasi pengukuran:** Nilai `0,00000 ms` serta sedikit penurunan lokal (mis. Linear *worst case* dari `0,00550 ms` pada `n = 600` menjadi `0,00535 ms` pada `n = 800`, dan Binary *best case* sedikit lebih tinggi di `n = 100`) merupakan efek wajar dari pembatasan resolusi timer `performance.now()` di browser (~`0,1 ms`, sehingga setelah dibagi `2.000` ulangan menghasilkan kelipatan `0,00005 ms`), *background scheduling* OS, serta optimasi dinamis mesin JavaScript (V8 JIT). Meski terdapat riak kecil, tren keseluruhan tetap tegas mengikuti teori **`O(n)`** vs **`O(log n)`**.
 
 ### 9.3 Mini ADR (Architecture Decision Record)
 
@@ -262,6 +280,7 @@ T(n) = T(n/2) + c     (c = biaya konstan untuk 1 pemanggilan & perbandingan)
   - Untuk dataset ini (`n = 48.895`, `log₂(48.895) ≈ 15,58`):
     - Dibandingkan **worst case** Linear Search (`n` perbandingan/pencarian): `k > 15,58` → mulai menguntungkan sekitar **≥ 16 kali pencarian**.
     - Dibandingkan **average case** Linear Search (`n/2` perbandingan/pencarian): `k > (n · log₂(n)) / (n/2 - log₂(n)) ≈ 31,17` → mulai menguntungkan sekitar **≥ 32 kali pencarian**.
+  - Secara empiris pada lingkungan uji Google Chrome, satu kali `mergeSortById()` pada seluruh **48.895** listing membutuhkan waktu sekitar **~9 ms**, sedangkan satu kali pencarian *worst case* pada dataset penuh memakan **~1,20 ms** (Linear) dibanding **~0,10 ms** (Binary). Dengan selisih sekitar **~1,10 ms** per pencarian, biaya *sorting* awal sudah impas setelah sekitar **~9 pencarian *worst case*** (lebih cepat dari rasio perbandingan murni karena *tight loop* Merge Sort sangat dioptimasi oleh V8 dan Linear Search melakukan konversi `Number()` di tiap iterasi).
 - **Konsekuensi & Trade-off:**
   - Memilih Binary Search membutuhkan prasyarat urutan data dan ruang tambahan *call stack* `O(log n)` (serta `O(n)` ruang sementara saat Merge Sort berjalan).
   - Pada praktik aplikasi web produksi dengan dataset yang sangat sering diperbarui, struktur data terindeks (mis. *hash map* / indeks basis data B-Tree) lebih ideal; namun untuk ruang lingkup analisis algoritma pencarian, **Strategy Pattern** memungkinkan pergantian antara Linear Search dan Binary Search dilakukan secara fleksibel sesuai kebutuhan ukuran data dan frekuensi pencarian.
@@ -277,3 +296,4 @@ T(n) = T(n/2) + c     (c = biaya konstan untuk 1 pemanggilan & perbandingan)
 5. MDN Web Docs. *Performance: `now()` method*. Tersedia di: https://developer.mozilla.org/en-US/docs/Web/API/Performance/now
 6. MDN Web Docs. *JavaScript modules (ES Modules)*. Tersedia di: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules
 7. Gamma, E., Helm, R., Johnson, R., & Vlissides, J. *Design Patterns: Elements of Reusable Object-Oriented Software* (Strategy Pattern). Addison-Wesley.
+8. Chart.js (v4.4.1). *Open source HTML5 Charts for your website*. Tersedia di: https://www.chartjs.org/
