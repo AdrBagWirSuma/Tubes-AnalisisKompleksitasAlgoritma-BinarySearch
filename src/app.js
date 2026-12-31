@@ -217,6 +217,7 @@ function onCari(e) {
   const data = ditemukan ? dataTerurut[index] : null;
 
   tambahBarisHasil(strategi.name, targetId, data, steps, waktuMs, ditemukan);
+  if (data) catatRiwayat(data);
   tampilkanDetail(data, index, steps, targetId);
 
   if (ditemukan) {
@@ -291,6 +292,148 @@ function onBenchmark() {
     }
   }, 50);
 }
+
+
+// ===== Saran pencarian (seperti autocomplete Google) =====
+const MAKS_SARAN = 8;
+const MAKS_RIWAYAT_CARI = 5;
+
+const elSaran = document.getElementById('saran');
+let riwayatCari = [];
+let daftarItem = [];
+let indeksAktif = -1;
+
+// Ambil listing yang id-nya diawali prefix. Dibuat dengan perulangan biasa,
+// tidak memakai fungsi pencarian bawaan.
+function cariSaran(data, prefix, batas = MAKS_SARAN) {
+  const hasil = [];
+  if (prefix === '') return hasil;
+  for (let i = 0; i < data.length && hasil.length < batas; i++) {
+    if (String(data[i].id).startsWith(prefix)) {
+      hasil.push(data[i]);
+    }
+  }
+  return hasil;
+}
+
+function catatRiwayat(record) {
+  riwayatCari = [record, ...riwayatCari.filter((r) => r.id !== record.id)].slice(0, MAKS_RIWAYAT_CARI);
+}
+
+function buatItemSaran(tipe, record) {
+  const li = document.createElement('li');
+  li.className = 'saran-item';
+  li.setAttribute('role', 'option');
+
+  const ikon = document.createElement('span');
+  ikon.className = 'saran-ikon';
+  ikon.textContent = tipe === 'riwayat' ? '🕘' : '🔍';
+
+  const teks = document.createElement('span');
+  teks.className = 'saran-teks';
+  const judul = document.createElement('strong');
+  judul.textContent = String(record.id);
+  const detail = document.createElement('small');
+  detail.textContent = `${record.neighbourhood} · ${record.room_type}`;
+  teks.append(judul, detail);
+
+  li.append(ikon, teks);
+  return li;
+}
+
+function tambahLabel(teks) {
+  const li = document.createElement('li');
+  li.className = 'saran-label';
+  li.textContent = teks;
+  elSaran.appendChild(li);
+}
+
+function tampilkanSaran() {
+  const teks = el.inputId.value.trim();
+  elSaran.replaceChildren();
+  daftarItem = [];
+  indeksAktif = -1;
+
+  if (teks === '') {
+    if (riwayatCari.length === 0) {
+      elSaran.hidden = true;
+      return;
+    }
+    tambahLabel('Riwayat pencarian');
+    for (const record of riwayatCari) {
+      daftarItem.push({ record, li: buatItemSaran('riwayat', record) });
+    }
+  } else {
+    const hasil = cariSaran(dataTerurut, teks);
+    if (hasil.length === 0) {
+      elSaran.hidden = true;
+      return;
+    }
+    tambahLabel('Saran ID');
+    for (const record of hasil) {
+      daftarItem.push({ record, li: buatItemSaran('saran', record) });
+    }
+  }
+
+  for (const item of daftarItem) elSaran.appendChild(item.li);
+  elSaran.hidden = false;
+}
+
+function sembunyikanSaran() {
+  elSaran.hidden = true;
+  indeksAktif = -1;
+}
+
+function setAktif(indeks) {
+  if (daftarItem.length === 0) return;
+  if (indeksAktif >= 0) daftarItem[indeksAktif].li.classList.remove('aktif');
+  indeksAktif = (indeks + daftarItem.length) % daftarItem.length;
+  daftarItem[indeksAktif].li.classList.add('aktif');
+  daftarItem[indeksAktif].li.scrollIntoView({ block: 'nearest' });
+}
+
+function pilihSaran(record) {
+  el.inputId.value = record.id;
+  sembunyikanSaran();
+  el.form.requestSubmit();
+}
+
+function onKeyInput(e) {
+  if (elSaran.hidden) {
+    if (e.key === 'ArrowDown') tampilkanSaran();
+    return;
+  }
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    setAktif(indeksAktif + 1);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    setAktif(indeksAktif - 1);
+  } else if (e.key === 'Enter' && indeksAktif >= 0) {
+    e.preventDefault();
+    pilihSaran(daftarItem[indeksAktif].record);
+  } else if (e.key === 'Escape') {
+    sembunyikanSaran();
+  }
+}
+
+el.inputId.addEventListener('focus', tampilkanSaran);
+el.inputId.addEventListener('input', tampilkanSaran);
+el.inputId.addEventListener('keydown', onKeyInput);
+el.inputId.addEventListener('blur', () => setTimeout(sembunyikanSaran, 150));
+
+// mousedown dipakai (bukan click) agar pilihan tercatat sebelum input kehilangan fokus.
+elSaran.addEventListener('mousedown', (e) => {
+  const li = e.target.closest('.saran-item');
+  if (!li) return;
+  e.preventDefault();
+  for (const item of daftarItem) {
+    if (item.li === li) {
+      pilihSaran(item.record);
+      break;
+    }
+  }
+});
 
 el.form.addEventListener('submit', onCari);
 el.btnBenchmark.addEventListener('click', onBenchmark);

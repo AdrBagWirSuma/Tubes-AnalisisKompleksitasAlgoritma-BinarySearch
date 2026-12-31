@@ -351,3 +351,67 @@ td.tidak-ditemukan { color: var(--danger); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ===== Saran pencarian (autocomplete) ===== */
+.search-wrap { position: relative; }
+
+.suggest {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.15);
+  padding: 6px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.saran-label {
+  padding: 8px 12px 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  cursor: default;
+}
+
+.saran-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.saran-item:hover,
+.saran-item.aktif { background: var(--blue-100); }
+
+.saran-ikon {
+  width: 22px;
+  flex-shrink: 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.saran-teks {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.saran-teks strong { font-weight: 600; font-size: 0.95rem; }
+
+.saran-teks small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

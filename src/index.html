@@ -54,7 +54,10 @@
         <div class="form-row">
           <div class="form-group">
             <label for="input-id">ID Listing</label>
-            <input type="number" id="input-id" placeholder="Contoh: 2539" min="0" required>
+            <div class="search-wrap">
+              <input type="number" id="input-id" placeholder="Contoh: 2539" min="0" required>
+              <ul id="saran" class="suggest" role="listbox" hidden></ul>
+            </div>
           </div>
 
           <div class="form-group">
