@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pencarian Listing Airbnb NYC - Linear vs Binary Search</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="brand">
+      <span class="brand-logo">N</span>
+      <span class="brand-name">NYC Listing Finder</span>
+    </div>
+    <span class="nav-tag">Tugas Besar AKA</span>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Analisis Kompleksitas Algoritma</p>
+      <h1>Cari listing NYC dalam hitungan milidetik</h1>
+      <p class="hero-desc">
+        Cari listing Airbnb New York berdasarkan <strong>id</strong> menggunakan
+        Linear Search (iteratif) atau Binary Search (rekursif), lalu bandingkan
+        running time keduanya.
+      </p>
+      <div class="hero-chips">
+        <span class="chip">48.895 listing</span>
+        <span class="chip">Linear vs Binary</span>
+        <span class="chip">Grafik running time</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Form pencarian -->
+    <section class="card">
+      <div class="card-head">
+        <span class="step">1</span>
+        <div>
+          <h2>Cari Listing</h2>
+          <p class="card-sub">Masukkan ID listing dan pilih algoritma yang ingin dipakai.</p>
+        </div>
+      </div>
+
+      <form id="form-cari" autocomplete="off">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-id">ID Listing</label>
+            <input type="number" id="input-id" placeholder="Contoh: 2539" min="0" required>
+          </div>
+
+          <div class="form-group">
+            <label for="mode-algoritma">Mode Algoritma</label>
+            <select id="mode-algoritma">
+              <option value="linear">Linear Search (Iteratif)</option>
+              <option value="binary">Binary Search (Rekursif)</option>
+            </select>
+          </div>
+
+          <button type="submit" id="btn-cari" class="btn btn-primary">Cari Listing</button>
+        </div>
+      </form>
+      <p id="status" class="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Hasil pencarian -->
+    <section class="card">
+      <div class="card-head">
+        <span class="step">2</span>
+        <div>
+          <h2>Hasil Pencarian</h2>
+          <p class="card-sub">Jumlah langkah menunjukkan berapa kali data dibandingkan.</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="tabel-hasil">
+          <thead>
+            <tr>
+              <th>Algoritma</th>
+              <th>ID</th>
+              <th>Neighbourhood</th>
+              <th>Room Type</th>
+              <th>Jumlah Langkah</th>
+              <th>Waktu (ms)</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-body">
+            <tr>
+              <td colspan="6" class="kosong">Belum ada pencarian.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="detail-listing" class="detail" hidden></div>
+    </section>
+
+    <!-- Benchmark dan grafik -->
+    <section class="card">
+      <div class="card-head">
+        <span class="step">3</span>
+        <div>
+          <h2>Grafik Running Time</h2>
+          <p class="card-sub">Uji kedua algoritma pada beberapa ukuran data (n) untuk skenario best, average, dan worst case.</p>
+        </div>
+      </div>
+
+      <div class="benchmark-bar">
+        <button type="button" id="btn-benchmark" class="btn btn-secondary">Jalankan Benchmark</button>
+        <p id="status-benchmark" class="status" aria-live="polite"></p>
+      </div>
+
+      <div class="grafik-wrapper">
+        <canvas id="grafik" aria-label="Grafik running time Linear vs Binary Search"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Tugas Besar Analisis Kompleksitas Algoritma &middot; Kelas SS1SE-08-REG-01 &middot; Gasal 2025/2026</p>
+  </footer>
+
+  <!-- Library grafik (Chart.js), dimuat dari CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!-- Logika utama (ES module): mengimpor Algoritma/ dan benchmark.js -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
