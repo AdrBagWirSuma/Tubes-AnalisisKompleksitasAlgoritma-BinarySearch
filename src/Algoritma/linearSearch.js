@@ -1,23 +1,29 @@
-export function linearSearch(data, targetId) {
-    let comparisons = 0;
 
-    for (let i = 0; i < data.length; i++) {
-        comparisons++;
+import { SearchStrategy } from './searchStrategy.js';
 
-        if (Number(data[i].id) === Number(targetId)) {
-            return {
-                found: true,
-                index: i,
-                data: data[i],
-                comparisons: comparisons
-            };
-        }
+export class LinearSearch extends SearchStrategy {
+
+    constructor() {
+        super('Linear Search (iteratif)');
     }
 
-    return {
-        found: false,
-        index: -1,
-        data: null,
-        comparisons: comparisons
-    };
+    search(records, targetId) {
+        let steps = 0;
+
+        for (let i = 0; i < records.length; i++) {
+            steps++;
+
+            if (Number(records[i].id) === Number(targetId)) {
+                return {
+                    index: i,
+                    steps: steps
+                };
+            }
+        }
+
+        return {
+            index: -1,
+            steps: steps
+        };
+    }
 }
