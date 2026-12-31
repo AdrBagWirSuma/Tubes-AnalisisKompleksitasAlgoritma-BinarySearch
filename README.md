@@ -105,7 +105,7 @@ Karena aplikasi menggunakan **ES Module** (`import`/`export`) dan membaca file `
 
 ### Prasyarat
 - Web browser modern (Chrome, Edge, Firefox, atau lainnya) dengan koneksi internet untuk memuat Chart.js 4.4.1 dan font Inter dari CDN.
-- **VS Code** dengan ekstensi **Live Server**, *atau* Python 3 (untuk server HTTP lokal bawaan).
+- **VS Code** dengan ekstensi **Live Server**.
 
 ### Langkah Instalasi & Menjalankan Secara Lokal
 1. **Clone repositori:**
@@ -135,15 +135,9 @@ Karena aplikasi menggunakan **ES Module** (`import`/`export`) dan membaca file `
            └── AB_NYC_2019.csv
    ```
 
-3. **Jalankan melalui salah satu cara berikut:**
-   - **Cara 1 — VS Code Live Server (disarankan):**
-     Buka folder proyek di VS Code → klik kanan `src/index.html` → pilih **Open with Live Server**.
-   - **Cara 2 — Server lokal Python (alternatif):**
-     ```bash
-     cd src
-     python -m http.server 8000
-     ```
-     Lalu buka `http://localhost:8000` di browser.
+3. **Jalankan melalui VS Code Live Server:**
+   - Buka folder proyek di VS Code → klik kanan `src/index.html` → pilih **Open with Live Server**.
+   - Aplikasi akan otomatis terbuka di browser melalui alamat `localhost` (misalnya `http://127.0.0.1:5500/src/index.html`).
 
 4. **Menggunakan aplikasi:**
    - Tunggu hingga status menampilkan **"Dataset siap: 48.895 listing terurut berdasarkan id."** (dataset dimuat dan diurutkan dengan `mergeSortById`).
